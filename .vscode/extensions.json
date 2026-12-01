@@ -1,0 +1,21 @@
+{
+  "recommendations": [
+    "dbaeumer.vscode-eslint",
+    "vitest.explorer"
+  ],
+  "unwantedRecommendations": [
+    "github.copilot",
+    "github.copilot-chat",
+    "visualstudioexptteam.vscodeintellicode",
+    "tabnine.tabnine-vscode",
+    "codeium.codeium",
+    "amazonwebservices.amazon-q-vscode",
+    "saoudrizwan.claude-dev",
+    "rooveterinaryinc.roo-cline",
+    "kilocode.kilo-code",
+    "anthropic.claude-code",
+    "google.geminicodeassist",
+    "continue.continue",
+    "sourcegraph.cody-ai"
+  ]
+}

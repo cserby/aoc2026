@@ -1,0 +1,12 @@
+node_modules/
+
+# IntelliJ IDEA - ignore user-specific files but track AI configuration
+/.idea/*
+!/.idea/ai-config.xml
+!/.idea/inspectionProfiles/
+!/.idea/INTELLIJ_AI_SETUP.md
+/.idea/workspace.xml
+*.iml
+*.iws
+*.ipr
+out/
