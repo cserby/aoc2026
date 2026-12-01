@@ -15,6 +15,10 @@ describe("day1", () => {
   });
 
   test("part2 example", () => {
-    expect(part2(example)).toBe(24);
+    expect(part2(example)).toBe(193050);
+  });
+
+  test("part2 input", () => {
+    expect(part2(input)).toBe(80366627);
   });
 });
