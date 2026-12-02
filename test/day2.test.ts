@@ -16,6 +16,24 @@ describe("day2 example", () => {
       expect(part1("vvvvvv")).toBe(35);
     });
   });
+
+  describe("part2", () => {
+    test("example1", () => {
+      expect(part2("rybryb")).toBe(32);
+    });
+
+    test("example2", () => {
+      expect(part2("vrvbvg")).toBe(33);
+    });
+
+    test("example3", () => {
+      expect(part2("groovyyoyo")).toBe(55);
+    });
+
+    test("example4", () => {
+      expect(part2("roygbvroygbvroygbv")).toBe(103);
+    });
+  });
 });
 
 describe.runIf(hasInput("day2.input.txt"))("day2 input", () => {

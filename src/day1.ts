@@ -1,9 +1,7 @@
 import { lines, readInput } from "./utils.ts";
 
-const parse = (input: string): number[] => lines(input).map(Number);
-
-const frequency: (arr: number[]) => Record<number, number> = arr =>
-  arr.reduce<Record<number, number>>((prev, curr) => {
+export const frequency: (arr: string[]) => Record<string, number> = arr =>
+  arr.reduce<Record<string, number>>((prev, curr) => {
     return { ...prev, [curr]: (prev[curr] ?? 0) + 1 };
   }, {});
 
@@ -13,10 +11,10 @@ function mostFrequents(freq: Record<number, number>, desc = true): number[] {
 }
 
 export const part1 = (input: string): number =>
-  mostFrequents(frequency(parse(input))).slice(undefined, 3).reduce((acc, curr) => acc * curr, 1);
+  mostFrequents(frequency(lines(input))).slice(undefined, 3).reduce((acc, curr) => acc * curr, 1);
 
 export const part2 = (input: string): number =>
-  mostFrequents(frequency(parse(input)), false).slice(undefined, 3).reduce((acc, curr) => acc * curr, 1);
+  mostFrequents(frequency(lines(input)), false).slice(undefined, 3).reduce((acc, curr) => acc * curr, 1);
 
 if (import.meta.main) {
   const input = readInput(process.argv[2] ?? "day1.example.txt");
