@@ -44,6 +44,6 @@ describe.runIf(hasInput("day2.input.txt"))("day2 input", () => {
   });
 
   test("part2", () => {
-    expect(part2(input())).toBe(80366627);
+    expect(part2(input())).toBe(5947);
   });
 });

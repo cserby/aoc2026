@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-non-null-assertion */
 import { frequency } from "./day1.ts";
 
 type Field = "r" | "o" | "y" | "g" | "b" | "v";
@@ -27,30 +28,24 @@ function distanceTravelled(program: string): number {
 export const part1 = (input: string): number =>
   distanceTravelled(input);
 
-const longestMemoMap = new Map<string, number>();
-
-function longestMemo(freq: Record<Field, number>, fromField: Field = "r"): number {
-  return longestMemoMap.getOrInsertComputed(
-    JSON.stringify({ freq, fromField }),
-    () => longest(freq, fromField),
-  );
-}
-
 function longest(freq: Record<Field, number>, fromField: Field = "r"): number {
   const availableInstructions = Object.entries(freq)
     .filter(([_, frq]) => frq !== 0)
     .map(([fld, _]) => fld as Field);
+
   if (availableInstructions.length === 0) return 0;
-  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-  if (availableInstructions.length === 1) return 6 * (freq[availableInstructions[0]!] - 1) + distances[fromField][availableInstructions[0]!];
-  else
-    return longestMemoMap.getOrInsertComputed(
-      JSON.stringify({ freq, fromField }),
-      () => Math.max(
-        ...availableInstructions.map(nextField =>
-          distances[fromField][nextField] + longest({ ...freq, [nextField]: freq[nextField] - 1 }, nextField)),
-      ),
-    );
+  else {
+    const [longestInstruction, _rest] = availableInstructions
+      .map((nextField) => { return { field: nextField, dist: distances[fromField][nextField] }; })
+      .sort((first, second) => second.dist - first.dist);
+
+    // jump to first of that
+    return distances[fromField][longestInstruction!.field]
+      // jump around between those
+      + 6 * (freq[longestInstruction!.field] - 1)
+      // pick the next
+      + longest({ ...freq, [longestInstruction!.field]: 0 }, longestInstruction!.field);
+  }
 }
 
 export function part2(input: string): number {
