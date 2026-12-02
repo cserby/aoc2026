@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
 import { frequency } from "./day1.ts";
 
@@ -35,7 +36,7 @@ function longest(freq: Record<Field, number>, fromField: Field = "r"): number {
 
   if (availableInstructions.length === 0) return 0;
   else {
-    const [longestInstruction, _rest] = availableInstructions
+    const [longestInstruction, _] = availableInstructions
       .map((nextField) => { return { field: nextField, dist: distances[fromField][nextField] }; })
       .sort((first, second) => second.dist - first.dist);
 
