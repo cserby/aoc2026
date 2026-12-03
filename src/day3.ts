@@ -26,7 +26,7 @@ export function part1(input: string): number {
       line
         .slice(x)
         .reduce(
-          (prev, currentField, currentIndex) =>
+          (prev, _currentField, currentIndex) =>
             prev + (canBeSquare(fields, x, x + currentIndex + 1, y) ? 1 : 0),
           0,
         ))).reduce((curr, prev) => curr + prev, 0);
