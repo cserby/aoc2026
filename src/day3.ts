@@ -1,4 +1,4 @@
-import { lines } from "./utils.ts";
+import { lines, range } from "./utils.ts";
 
 // eslint-disable-next-line @typescript-eslint/no-misused-spread
 const parse = (input: string): string[][] => lines(input).map(l => [...l]);
@@ -32,5 +32,24 @@ export function part1(input: string): number {
         ))).reduce((curr, prev) => curr + prev, 0);
 }
 
-export const part2 = (input: string): number =>
-  parse(input).reduce((acc, n) => acc * n, 1);
+const canBeSquare2: (fields: string[][], x1: number, x2: number, y1: number, y2: number) => boolean = (fields, x1, x2, y1, y2) => {
+  if (getField(fields, x1, y1) !== "#") return false;
+  if (getField(fields, x2, y2) !== "#") return false;
+  if (getField(fields, x2 - (y2 - y1), y2 + (x2 - x1)) !== "#") return false;
+  if (getField(fields, x1 - (y2 - y1), y1 + (x2 - x1)) !== "#") return false;
+  return true;
+};
+
+export function part2(input: string): number {
+  const fields = parse(input);
+  const cls = cols(fields);
+  const rws = rows(fields);
+
+  return fields.flatMap((line, y1) =>
+    line.map((_field, x1) =>
+      range(x1 + 1, cls).flatMap(x2 =>
+        range(y1, rws)
+          .map(y2 => canBeSquare2(fields, x1, x2, y1, y2)))
+        .reduce((prev, curr) => prev + (curr ? 1 : 0), 0)))
+    .reduce((prev, curr) => prev + curr, 0);
+}

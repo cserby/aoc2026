@@ -39,7 +39,49 @@ describe("day3 example", () => {
 
   describe("part2", () => {
     test("example1", () => {
-      expect(part2("rybryb")).toBe(32);
+      expect(part2(`#...#
+.....
+.....
+.....
+#...#`)).toBe(1);
+    });
+
+    test("example2", () => {
+      expect(part2(`....#..
+.......
+#......
+.......
+......#
+.......
+..#....`)).toBe(1);
+    });
+
+    test("example3", () => {
+      expect(part2(`..#....
+....#..
+.#....#
+...#...
+#....#.
+..#....
+....#..`)).toBe(6);
+    });
+
+    test("example4", () => {
+      expect(part2(`#.###
+.##.#
+##.##
+.#.#.
+.##.#`)).toBe(5);
+    });
+
+    test("example5", () => {
+      expect(part2(`#######
+#######
+#######
+#######
+#######
+#######
+#######`)).toBe(196);
     });
   });
 });
@@ -52,6 +94,6 @@ describe.runIf(hasInput("day3.input.txt"))("day3 input", () => {
   });
 
   test("part2", () => {
-    expect(part2(input())).toBe(5947);
+    expect(part2(input())).toBe(1219);
   });
 });
