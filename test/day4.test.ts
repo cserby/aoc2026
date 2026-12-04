@@ -31,7 +31,7 @@ describe("day4 example", () => {
 
   describe("part2", () => {
     test("example1", () => {
-      expect(part2([])).toBe(1);
+      expect(part2(["rro???g?g?????r???????g???yy?v?o???vb?g???y??v?or????r?o????????r??v?r"])).toBe(16);
     });
   });
 });
@@ -44,6 +44,6 @@ describe.runIf(hasInput("day4.input.txt"))("day4 input", () => {
   });
 
   test("part2", () => {
-    expect(part2(input())).toBe(1);
+    expect(part2(input())).toBe(1589);
   });
 });

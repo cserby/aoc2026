@@ -66,6 +66,41 @@ export function part1(barcodes: string[]): number {
   return barcodes.map(minInstructionLength).reduce((p, c) => p + c[0], 0);
 }
 
+function letterIndices(str: string): Record<string, number[]> {
+  // eslint-disable-next-line @typescript-eslint/no-misused-spread
+  return [...str].reduce<Record<string, number[]>>(
+    (prev, l, i) => ({
+      ...prev,
+      [l]: [...(prev[l] ?? []), i],
+    }),
+    {},
+  );
+}
+
+function allDifferent(arr: unknown[]): boolean {
+  return arr.length === [...new Set(arr)].length;
+}
+
+function objectMap<N, M>(orig: Record<string, N>, mapFn: (from: N) => M): Record<string, M> {
+  return Object.keys(orig).reduce<Record<string, M>>((prev, currKey) => ({
+    ...prev,
+    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+    [currKey]: mapFn(orig[currKey]!),
+  }), {});
+}
+
 export function part2(barcodes: string[]): number {
-  return minInstructionLength(barcodes.join(""))[0];
+  const barcode = barcodes.join("");
+  const letterIndxs = letterIndices(barcode);
+  letterIndxs["?"] = [];
+
+  for (let n = Object.keys(letterIndxs).length - 1; n < barcode.length; n++) {
+    const letterIndexesModulo
+      = objectMap(letterIndxs, ixs =>
+        [...new Set(ixs.map(ix => (ix + 1) % n))]);
+
+    if (allDifferent(Object.values(letterIndexesModulo).flatMap(x => x))) return n;
+  }
+
+  throw Error("no possible instruction can generate");
 }
