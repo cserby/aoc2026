@@ -1,17 +1,17 @@
 import { frequency } from "./utils.ts";
 
 function* generator(instruction: string) {
-  for (let i = 0; i < 8; i++) {
+  for (let i = 0; ; i++) {
     // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
     yield instruction[i % instruction.length]!;
   }
 }
 
 function canGenerate(instruction: string, barcode: string): boolean {
-  const gen = generator(instruction).toArray();
-  for (let i = 0; i < 8; i++) {
-    const b = barcode[i];
-    const g = gen[i];
+  const gen = generator(instruction);
+  let i = 0;
+  for (const g of gen) {
+    const b = barcode[i++];
 
     if (b === undefined) return true;
     if (b === "?") continue;
@@ -54,7 +54,7 @@ function minInstructionLength(barcode: string): [number, string] {
 
   if (letters.length <= 1) return [1, letters[0] ?? "?"];
 
-  for (let i = letters.length; i <= 8; i++) {
+  for (let i = letters.length; i <= barcode.length; i++) {
     for (const instruction of allInstructions(barcode.slice(0, i), letters)) {
       if (canGenerate(instruction, barcode)) return [i, instruction];
     }
@@ -68,5 +68,5 @@ export function part1(barcodes: string[]): number {
 }
 
 export function part2(barcodes: string[]): number {
-  return -1;
+  return minInstructionLength(barcodes.join(""))[0];
 }
