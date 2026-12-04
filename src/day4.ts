@@ -42,7 +42,6 @@ function* allInstructions(prefix: string, letters: string[]): Generator<string, 
   }
   for (const l of letters) {
     const replaced = replaceAt(prefix, firstWildcardIndex, l);
-    // yield replaced;
     yield* allInstructions(replaced, letters);
   }
 }
