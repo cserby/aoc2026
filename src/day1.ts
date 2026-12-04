@@ -1,9 +1,4 @@
-import { lines, readInput } from "./utils.ts";
-
-export const frequency: (arr: string[]) => Record<string, number> = arr =>
-  arr.reduce<Record<string, number>>((prev, curr) => {
-    return { ...prev, [curr]: (prev[curr] ?? 0) + 1 };
-  }, {});
+import { lines, readInput, frequency } from "./utils.ts";
 
 function mostFrequents(freq: Record<number, number>, desc = true): number[] {
   return Object.entries(freq).sort((a, b) =>

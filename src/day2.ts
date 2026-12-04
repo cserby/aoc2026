@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
-import { frequency } from "./day1.ts";
+import { frequency } from "./utils.ts";
 
 type Field = "r" | "o" | "y" | "g" | "b" | "v";
 const distances: Record<Field, Record<Field, number>> = {

@@ -14,3 +14,8 @@ export function range(start: number, end: number, step = 1): number[] {
     (_, i) => start + i * step,
   );
 }
+
+export const frequency: (arr: string[]) => Record<string, number> = arr =>
+  arr.reduce<Record<string, number>>((prev, curr) => {
+    return { ...prev, [curr]: (prev[curr] ?? 0) + 1 };
+  }, {});
