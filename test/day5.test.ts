@@ -3,15 +3,17 @@ import { part1, part2 } from "../src/day5.ts";
 import { hasInput, readInput, lines } from "../src/utils.ts";
 
 describe("day5 example", () => {
+  const exampleInput = "[9] [*9] [/2] [1->9] [oct] [bksp]";
+
   describe("part1", () => {
     test("example", () => {
-      expect(part1("[9] [*9] [/2] [1->9] [oct] [bksp]")).toBe(4268);
+      expect(part1(exampleInput)).toBe(4268);
     });
   });
 
   describe("part2", () => {
     test("example", () => {
-      expect(part2("[9] [*9] [/2] [1->9] [oct] [bksp]")).toBe(4268);
+      expect(part2(exampleInput)).toBe(35332647);
     });
   });
 });
@@ -25,6 +27,6 @@ describe.runIf(hasInput("day5.input.txt"))("day5 input", () => {
   });
 
   test("part2", () => {
-    expect(part2(input())).toBe(1589);
+    expect(part2(input())).toBe(43083850);
   });
 });

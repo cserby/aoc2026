@@ -58,5 +58,24 @@ export function part1(input: string): number {
 }
 
 export function part2(input: string): number {
-  return -1;
+  const availableInstructions = parse(input);
+
+  const reacheableStates = new Set([0]);
+  const frontier = new Set([0]);
+
+  while (frontier.size !== 0) {
+    for (const currState of frontier) {
+      frontier.delete(currState);
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      for (const [_name, instruction] of Object.entries(availableInstructions)) {
+        const newState = instruction(currState);
+        if (newState.toString().length > 4) continue;
+        if (reacheableStates.has(newState)) continue;
+        reacheableStates.add(newState);
+        frontier.add(newState);
+      }
+    }
+  }
+
+  return reacheableStates.values().reduce((prev, curr) => prev + curr, 0);
 }
