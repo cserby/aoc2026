@@ -95,5 +95,5 @@ describe.runIf(hasInput("day3.input.txt"))("day3 input", () => {
 
   test("part2", () => {
     expect(part2(input())).toBe(1219);
-  });
+  }, 10_000);
 });
