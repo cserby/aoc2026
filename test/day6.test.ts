@@ -10,7 +10,15 @@ describe("day6 example", () => {
   });
 
   test("part2", () => {
-    expect(part2(example)).toBe(-1);
+    expect(JSON.stringify(part2(
+      example,
+      "7",
+      {
+        1: { x: 11, y: 20 },
+        2: { x: 10, y: 22 },
+        3: { x: 12, y: 20 },
+      },
+    ))).toBe(JSON.stringify({ x: 12, y: 22 }));
   });
 });
 
@@ -22,6 +30,6 @@ describe.runIf(hasInput("day6.input.txt"))("day6 input", () => {
   });
 
   test("part2", () => {
-    expect(part2(input())).toBe(-1);
+    expect(JSON.stringify(part2(input()))).toBe(JSON.stringify({ x: 44, y: 57 }));
   });
 });
