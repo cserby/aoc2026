@@ -17,7 +17,7 @@ describe.runIf(hasInput("day7.input.txt"))("day7 input", () => {
     expect(JSON.stringify(part1(input()))).toBe(JSON.stringify({ x: 11800, y: 11207 }));
   });
 
-  test("part2", () => {
-    expect(JSON.stringify(part2(input()))).toBe(JSON.stringify({ x: 44, y: 57 }));
+  test("part2", async () => {
+    expect(JSON.stringify(await part2(input()))).toBe(JSON.stringify({ x: 11310, y: 17924 }));
   });
 });
