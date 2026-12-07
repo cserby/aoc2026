@@ -85,8 +85,10 @@ export function part1(input: string): Location {
       if (!v.isResolved()) {
         for (const r of v.rules) {
           const rVal = r(variables);
-          if (rVal !== undefined) v.value = rVal;
-          break;
+          if (rVal !== undefined) {
+            v.value = rVal;
+            break;
+          }
         }
       }
     });
