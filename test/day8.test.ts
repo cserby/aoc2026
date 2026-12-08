@@ -10,6 +10,10 @@ Password length: 8`;
   test("part1", () => {
     expect(part1(example)).toBe("dceacbed");
   });
+
+  test("part2", () => {
+    expect(part2(example)).toBe("edebcaac");
+  });
 });
 
 describe.runIf(hasInput("day8.input.txt"))("day8 input", () => {
@@ -20,6 +24,6 @@ describe.runIf(hasInput("day8.input.txt"))("day8 input", () => {
   });
 
   test("part2", () => {
-    expect(JSON.stringify(part2(input()))).toBe(JSON.stringify({ x: 11310, y: 17924 }));
+    expect(part2(input())).toBe("tsvcwshgcdcwshgt");
   });
 });

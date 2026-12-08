@@ -13,28 +13,33 @@ interface StepBoundaries {
   end: number;
 }
 
-function* stepBoundaries(seedLength: number): Generator<StepBoundaries, void, void> {
+function stepBoundaries(index: number, seedLength: number): StepBoundaries {
   let start = 0;
   let end = seedLength - 1;
+  let step = 0;
 
-  for (let step = 0; ;) {
-    yield { start: start, end: end, step: step++ };
+  while (!(start <= index && index <= end)) {
     start = end + 1;
-    end = end + step;
+    end = end + (++step);
   }
+
+  return {
+    step,
+    start,
+    end,
+  };
 }
 
-function* ancestors(index: number, seedLength: number): Generator<number, number, void> {
-  let currIndex = index;
-  while (currIndex > seedLength - 1) {
-    const sb = stepBoundaries(seedLength).find(sb => sb.start <= currIndex && currIndex <= sb.end)!;
-    const offsetInStep = currIndex - sb.start;
-    const ancestorIndex = 2 * sb.step - 1 - offsetInStep - 1;
-    yield ancestorIndex;
-    currIndex = ancestorIndex;
-  }
+const ancestorsMemo = new Map<number, number>();
 
-  return currIndex;
+function ancestor(index: number, seedLength: number): number {
+  if (index < seedLength) return index;
+
+  const sb = stepBoundaries(index, seedLength);
+  const offsetInStep = index - sb.start;
+  const ancestorIndex = 2 * sb.step - 1 - offsetInStep - 1;
+
+  return ancestorsMemo.getOrInsertComputed(ancestorIndex, () => ancestor(ancestorIndex, seedLength));
 }
 
 function passPassWordWord(params: Params): string {
@@ -42,7 +47,7 @@ function passPassWordWord(params: Params): string {
   const seedChars = [...params.seed];
   return range(params.offset - 1, (params.offset - 1) + (params.length - 1)).map(
     i =>
-      seedChars[ancestors(i, params.seed.length).toArray().slice(-1)[0]!],
+      seedChars[ancestor(i, params.seed.length)],
   ).join("");
 }
 
@@ -60,5 +65,6 @@ export function part1(input: string): string {
 }
 
 export function part2(input: string): string {
-  return "";
+  const params = parseInput(input);
+  return passPassWordWord({ ...params, offset: params.offset + 100000000000000 });
 }
