@@ -30,24 +30,24 @@ function stepBoundaries(index: number, seedLength: number): StepBoundaries {
   };
 }
 
-const ancestorsMemo = new Map<number, number>();
-
-function ancestor(index: number, seedLength: number): number {
+function ancestor(index: number, seedLength: number, ancestorsMemo: Map<number, number>): number {
   if (index < seedLength) return index;
 
   const sb = stepBoundaries(index, seedLength);
   const offsetInStep = index - sb.start;
   const ancestorIndex = 2 * sb.step - 1 - offsetInStep - 1;
 
-  return ancestorsMemo.getOrInsertComputed(ancestorIndex, () => ancestor(ancestorIndex, seedLength));
+  return ancestorsMemo.getOrInsertComputed(ancestorIndex, () => ancestor(ancestorIndex, seedLength, ancestorsMemo));
 }
 
 function passPassWordWord(params: Params): string {
   // eslint-disable-next-line @typescript-eslint/no-misused-spread
   const seedChars = [...params.seed];
+  const ancestorsMemo = new Map<number, number>();
+
   return range(params.offset - 1, (params.offset - 1) + (params.length - 1)).map(
     i =>
-      seedChars[ancestor(i, params.seed.length)],
+      seedChars[ancestor(i, params.seed.length, ancestorsMemo)],
   ).join("");
 }
 
