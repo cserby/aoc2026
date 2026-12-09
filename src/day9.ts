@@ -290,22 +290,36 @@ function walkableCount(mainboard: Mainboard): number {
   return mainboard.map(r => r.map(f => f !== "#" ? 1 : 0).reduce<number>((prev, curr) => prev + curr, 0)).reduce((a, b) => a + b, 0);
 }
 
-function canWalk(mainboard: Mainboard, walkableCount: number): Mainboard {
-  let position = { row: 0, col: 0 };
-  let heading: Heading = ">";
+function longestWalk(startPos: Index, startheading: Heading, mainboard: Mainboard): number | undefined {
+  let position = startPos;
+  let heading: Heading = startheading;
   let stepsTaken = 0;
 
-  do {
-    ({ position, heading } = step(position, heading, mainboard));
-    stepsTaken++;
-  } while (position.row !== 0 || position.col !== 0);
+  try {
+    do {
+      ({ position, heading } = step(position, heading, mainboard));
+      stepsTaken++;
+    } while (position.row !== startPos.row || position.col !== startPos.col);
 
-  if (stepsTaken !== walkableCount) throw new NotOneCircuit("not one circuit");
-
-  return mainboard;
+    return stepsTaken;
+  } catch (e) {
+    if (e instanceof NotValidStep) return undefined;
+    else throw e;
+  }
 }
 
-function makeOneCircuit(mainboard: Mainboard): Mainboard {
+const walkHeading: Record<Field, Heading> = {
+  "|": "v",
+  "-": ">",
+  "F": ">",
+  "7": "v",
+  "L": ">",
+  "J": "^",
+  "#": "<",
+  ".": "<",
+};
+
+function makeOneCircuit(mainboard: Mainboard, walkableCount: number): Mainboard {
   const mendIndex = firstBroken(mainboard);
   if (mendIndex === undefined) return mainboard;
 
@@ -315,8 +329,14 @@ function makeOneCircuit(mainboard: Mainboard): Mainboard {
 
   for (const replaceWith of nonConflictingPieces) {
     try {
-      const mended = makeOneCircuit(replaceField(mendIndex, mainboard, replaceWith));
-      return canWalk(mended, walkableCount(mended));
+      const replaced = replaceField(mendIndex, mainboard, replaceWith);
+
+      const longestWalkAfterReplace = longestWalk(mendIndex, walkHeading[replaceWith], replaced);
+      if (longestWalkAfterReplace !== undefined && longestWalkAfterReplace !== walkableCount) throw new NotOneCircuit("walkable after replacing");
+
+      const mended = makeOneCircuit(replaced, walkableCount);
+      if (longestWalk({ row: 0, col: 0 }, ">", mended) !== walkableCount) throw new NotOneCircuit("not one circuit");
+      return mended;
     } catch (e) {
       if (e instanceof NotValidCircuit)
         continue;
@@ -332,6 +352,6 @@ function makeOneCircuit(mainboard: Mainboard): Mainboard {
 export function part2(input: string): number {
   const mainboard = parse(input);
   const deducedMainboard = deduceAll(mainboard);
-  const oneCircuitMainboard = makeOneCircuit(deducedMainboard);
+  const oneCircuitMainboard = makeOneCircuit(deducedMainboard, walkableCount(mainboard));
   return printTime(oneCircuitMainboard);
 }

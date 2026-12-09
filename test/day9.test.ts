@@ -58,6 +58,6 @@ describe.runIf(hasInput("day9.input.txt"))("day9 input", () => {
   });
 
   test("part2", () => {
-    expect(part2(input())).toBe("tsvcwshgcdcwshgt");
-  });
+    expect(part2(input())).toBe(8684207471);
+  }, 120_000);
 });
