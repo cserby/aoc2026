@@ -163,7 +163,175 @@ export function part1(input: string): number {
   return printTime(deducedMainboard);
 }
 
+function firstBroken(mainboard: Mainboard): Index | undefined {
+  return indices(mainboard).find(index => field(index, mainboard) === ".");
+}
+
+function canBeTrace(index: Index, mainboard: Mainboard): Set<Field> {
+  const canBe = new Set<Field>(["|", "-", "F", "7", "L", "J"]);
+
+  if (traceFromDown(index, mainboard) === true) {
+    canBe.delete("-");
+    canBe.delete("L");
+    canBe.delete("J");
+  }
+
+  if (traceFromDown(index, mainboard) === false) {
+    canBe.delete("|");
+    canBe.delete("F");
+    canBe.delete("7");
+  }
+
+  if (traceFromUp(index, mainboard) === true) {
+    canBe.delete("-");
+    canBe.delete("F");
+    canBe.delete("7");
+  }
+
+  if (traceFromUp(index, mainboard) === false) {
+    canBe.delete("|");
+    canBe.delete("L");
+    canBe.delete("J");
+  }
+
+  if (traceFromLeft(index, mainboard) === true) {
+    canBe.delete("|");
+    canBe.delete("L");
+    canBe.delete("F");
+  }
+
+  if (traceFromLeft(index, mainboard) === false) {
+    canBe.delete("-");
+    canBe.delete("J");
+    canBe.delete("7");
+  }
+
+  if (traceFromRight(index, mainboard) === true) {
+    canBe.delete("|");
+    canBe.delete("J");
+    canBe.delete("7");
+  }
+
+  if (traceFromRight(index, mainboard) === false) {
+    canBe.delete("-");
+    canBe.delete("L");
+    canBe.delete("F");
+  }
+
+  return canBe;
+}
+
+function replaceField(index: Index, mainboard: Mainboard, replaceWith: Field): Mainboard {
+  return mainboard.map((r, row) => r.map((field, col) => {
+    if (index.col === col && index.row === row) return replaceWith;
+    else return field;
+  }));
+}
+
+class NotValidCircuit extends Error { }
+class NotOneCircuit extends Error { }
+class NotValidStep extends Error { }
+
+type Heading = ">" | "v" | "<" | "^";
+
+function nextPosition(position: Index, heading: Heading): Index {
+  switch (heading) {
+    case ">": return { row: position.row, col: position.col + 1 };
+    case "<": return { row: position.row, col: position.col - 1 };
+    case "^": return { row: position.row - 1, col: position.col };
+    case "v": return { row: position.row + 1, col: position.col };
+  }
+}
+
+function nextHeading(heading: Heading, field: Field | undefined): Heading {
+  switch (heading) {
+    case "<": {
+      switch (field) {
+        case "-": return "<";
+        case "F": return "v";
+        case "L": return "^";
+        default: throw new NotValidStep("not a valid step");
+      }
+    }
+    case ">": {
+      switch (field) {
+        case "-": return ">";
+        case "7": return "v";
+        case "J": return "^";
+        default: throw new NotValidStep("not a valid step");
+      }
+    }
+    case "v": {
+      switch (field) {
+        case "|": return "v";
+        case "L": return ">";
+        case "J": return "<";
+        default: throw new NotValidStep("not a valid step");
+      }
+    }
+    case "^": {
+      switch (field) {
+        case "|": return "^";
+        case "F": return ">";
+        case "7": return "<";
+        default: throw new NotValidStep("not a valid step");
+      }
+    }
+  }
+}
+
+function step(position: Index, heading: Heading, mainboard: Mainboard): { position: Index; heading: Heading } {
+  const nextPos = nextPosition(position, heading);
+
+  return { position: nextPos, heading: nextHeading(heading, field(nextPos, mainboard)) };
+}
+
+function walkableCount(mainboard: Mainboard): number {
+  return mainboard.map(r => r.map(f => f !== "#" ? 1 : 0).reduce<number>((prev, curr) => prev + curr, 0)).reduce((a, b) => a + b, 0);
+}
+
+function canWalk(mainboard: Mainboard, walkableCount: number): Mainboard {
+  let position = { row: 0, col: 0 };
+  let heading: Heading = ">";
+  let stepsTaken = 0;
+
+  do {
+    ({ position, heading } = step(position, heading, mainboard));
+    stepsTaken++;
+  } while (position.row !== 0 || position.col !== 0);
+
+  if (stepsTaken !== walkableCount) throw new NotOneCircuit("not one circuit");
+
+  return mainboard;
+}
+
+function makeOneCircuit(mainboard: Mainboard): Mainboard {
+  const mendIndex = firstBroken(mainboard);
+  if (mendIndex === undefined) return mainboard;
+
+  const nonConflictingPieces = canBeTrace(mendIndex, mainboard);
+
+  if (nonConflictingPieces.size === 0) throw new NotValidCircuit(`no valid replacement`);
+
+  for (const replaceWith of nonConflictingPieces) {
+    try {
+      const mended = makeOneCircuit(replaceField(mendIndex, mainboard, replaceWith));
+      return canWalk(mended, walkableCount(mended));
+    } catch (e) {
+      if (e instanceof NotValidCircuit)
+        continue;
+      if (e instanceof NotOneCircuit)
+        continue;
+      else throw e;
+    }
+  }
+
+  throw new NotValidCircuit(`all replacements lead to conflicts`);
+}
+
 export function part2(input: string): number {
-  console.log(input);
-  return -1;
+  const mainboard = parse(input);
+  const deducedMainboard = deduceAll(mainboard);
+  const oneCircuitMainboard = makeOneCircuit(deducedMainboard);
+  return printTime(oneCircuitMainboard);
 }

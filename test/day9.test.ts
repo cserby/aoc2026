@@ -39,8 +39,14 @@ L...#...-.
     });
   });
 
-  test("part2", () => {
-    expect(part2(example1)).toBe("edebcaac");
+  describe("part2", () => {
+    test("example1", () => {
+      expect(part2(example1)).toBe(662985);
+    });
+
+    test("example3", () => {
+      expect(part2(example3)).toBe(2663193);
+    });
   });
 });
 
