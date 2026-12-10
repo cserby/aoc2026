@@ -22,7 +22,7 @@ describe("day10 example", () => {
       expect(part2(example.split("\n\n")[1]!)).toBe(16);
     });
 
-    test("example2", () => {
+    test("example3", () => {
       // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
       expect(part2(example.split("\n\n")[2]!)).toBe(34);
     });

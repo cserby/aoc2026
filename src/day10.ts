@@ -118,9 +118,10 @@ function serializeState(robots: Position[]): string {
 }
 
 function solved(region: Region): boolean {
-  return region
-    .map(r => r.robot.row === r.shelter.row && r.robot.col === r.shelter.col)
-    .reduce((a, b) => a && b, true);
+  for (const sb of region) {
+    if (sb.robot.row !== sb.shelter.row || sb.robot.col !== sb.shelter.col) return false;
+  }
+  return true;
 }
 
 const instructions = ["L", "R", "U", "D"] as const;
@@ -154,47 +155,36 @@ function getRobots(region: Region): Position[] {
   return region.map(sr => sr.robot);
 }
 
-function getShelters(region: Region): Position[] {
-  return region.map(sr => sr.shelter);
-}
-
-function heuristic(region: Region): number {
-  const robots = getRobots(region);
-  const shelters = getShelters(region);
-
-  return robots.reduce((prev, curr, currIndex) => prev + (
-    Math.abs(shelters[currIndex]!.row - curr.row) + Math.abs(shelters[currIndex]!.col - curr.col)
-  ), 0);
-}
-
 function minBroadcastStepsToShelter(region: Region): number {
   const startingRobots = getRobots(region);
 
-  const visitedStates: Record<string, number> = {};
+  const visitedStates = new Set<string>();
 
-  const frontier = new Set<{ robots: Position[]; steps: number; heuristic: number }>([{ robots: startingRobots, steps: 0, heuristic: heuristic(region) }]);
+  let frontier: {
+    curr: Position[][];
+    next: Position[][];
+  } = { curr: [startingRobots], next: [] };
 
-  while (frontier.size !== 0) {
-    const state = frontier.values().toArray().sort((a, b) => a.steps - b.steps)[0]!;
-    frontier.delete(state);
+  for (let steps = 0; ; steps++) {
+    while (frontier.curr.length !== 0) {
+      const robots = frontier.curr.pop()!;
 
-    visitedStates[serializeState(state.robots)] = state.steps;
+      for (const instruction of instructions) {
+        const afterInstruction = broadcastInstruction(instruction, setRobots(robots, region));
 
-    for (const instruction of instructions) {
-      const afterInstruction = broadcastInstruction(instruction, setRobots(state.robots, region));
-      const afterInstructionSteps = state.steps + 1;
+        if (solved(afterInstruction)) return steps + 1;
 
-      if (solved(afterInstruction)) return afterInstructionSteps;
+        const afterInstructionRobots = getRobots(afterInstruction);
 
-      const afterInstructionRobots = getRobots(afterInstruction);
+        if (visitedStates.has(serializeState(afterInstructionRobots))) continue;
 
-      const afterInstructionVisited = visitedStates[serializeState(afterInstructionRobots)];
+        visitedStates.add(serializeState(afterInstructionRobots));
 
-      if (afterInstructionVisited === undefined || afterInstructionVisited > afterInstructionSteps) {
-        visitedStates[serializeState(afterInstructionRobots)] = afterInstructionSteps;
-        frontier.add({ robots: afterInstructionRobots, steps: afterInstructionSteps, heuristic: heuristic(afterInstruction) });
-      } else continue;
+        frontier.next.push(afterInstructionRobots);
+      }
     }
+
+    frontier = { curr: frontier.next, next: [] };
   }
 
   throw new Error("impossible");
