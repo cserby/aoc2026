@@ -84,10 +84,14 @@ function neighbors(pos: Position): Position[] {
 }
 
 function minStepsToShelter(subRegion: SubRegion): number {
-  const minSteps = subRegion.maze.map(r => r.map(() => Infinity));
-  minSteps[subRegion.robot.row]![subRegion.robot.col] = 0;
+  return minSteps(subRegion.robot, subRegion)[subRegion.shelter.row]![subRegion.shelter.col]!;
+}
 
-  const frontier = new Set([subRegion.robot]);
+function minSteps(from: Position, subRegion: SubRegion): number[][] {
+  const minSteps = subRegion.maze.map(r => r.map(() => Infinity));
+  minSteps[from.row]![from.col] = 0;
+
+  const frontier = new Set([from]);
 
   while (frontier.size !== 0) {
     for (const currPos of frontier) {
@@ -105,7 +109,7 @@ function minStepsToShelter(subRegion: SubRegion): number {
     }
   }
 
-  return minSteps[subRegion.shelter.row]![subRegion.shelter.col]!;
+  return minSteps;
 }
 
 export function part1(input: string): number {
@@ -155,36 +159,48 @@ function getRobots(region: Region): Position[] {
   return region.map(sr => sr.robot);
 }
 
+function heuristic(steps: number, robots: Position[], minStepsToShelters: number[][][]): number {
+  return steps + Math.max(...robots.map((p, idx) => minStepsToShelters[idx]![p.row]![p.col]!));
+}
+
+function frontierPop(frontier: Record<number, { robots: Position[]; steps: number }[]>): { robots: Position[]; steps: number } | undefined {
+  for (const heuristic of Object.keys(frontier).map(k => parseInt(k)).sort((a, b) => a - b)) {
+    if (frontier[heuristic]!.length > 0) {
+      return frontier[heuristic]!.pop()!;
+    }
+  };
+
+  return undefined;
+}
+
 function minBroadcastStepsToShelter(region: Region): number {
   const startingRobots = getRobots(region);
 
   const visitedStates = new Set<string>();
 
-  let frontier: {
-    curr: Position[][];
-    next: Position[][];
-  } = { curr: [startingRobots], next: [] };
+  const minStepsToShelters = region.map(sb => minSteps(sb.shelter, sb));
 
-  for (let steps = 0; ; steps++) {
-    while (frontier.curr.length !== 0) {
-      const robots = frontier.curr.pop()!;
+  const frontier: Record<number, { robots: Position[]; steps: number }[]> = { [heuristic(0, startingRobots, minStepsToShelters)]: [{ robots: startingRobots, steps: 0 }] };
 
-      for (const instruction of instructions) {
-        const afterInstruction = broadcastInstruction(instruction, setRobots(robots, region));
+  for (;;) {
+    const popped = frontierPop(frontier);
+    if (popped === undefined) throw Error("not possible");
 
-        if (solved(afterInstruction)) return steps + 1;
+    const { robots, steps } = popped;
 
-        const afterInstructionRobots = getRobots(afterInstruction);
+    if (visitedStates.has(serializeState(robots))) continue;
+    else visitedStates.add(serializeState(robots));
 
-        if (visitedStates.has(serializeState(afterInstructionRobots))) continue;
+    if (solved(setRobots(robots, region))) return steps;
 
-        visitedStates.add(serializeState(afterInstructionRobots));
+    for (const instruction of instructions) {
+      const afterInstruction = broadcastInstruction(instruction, setRobots(robots, region));
+      const afterInstructionRobots = getRobots(afterInstruction);
+      const afterHeuristic = heuristic(steps + 1, afterInstructionRobots, minStepsToShelters);
 
-        frontier.next.push(afterInstructionRobots);
-      }
+      frontier[afterHeuristic] ??= [];
+      frontier[afterHeuristic].push({ robots: afterInstructionRobots, steps: steps + 1 });
     }
-
-    frontier = { curr: frontier.next, next: [] };
   }
 
   throw new Error("impossible");
