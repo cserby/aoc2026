@@ -12,8 +12,19 @@ describe("day10 example", () => {
   });
 
   describe("part2", () => {
-    test("example", () => {
-      expect(part2(example)).toBe(662985);
+    test("example1", () => {
+      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+      expect(part2(example.split("\n\n")[0]!)).toBe(21);
+    });
+
+    test("example2", () => {
+      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+      expect(part2(example.split("\n\n")[1]!)).toBe(16);
+    });
+
+    test("example2", () => {
+      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+      expect(part2(example.split("\n\n")[2]!)).toBe(34);
     });
   });
 });

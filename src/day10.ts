@@ -113,6 +113,95 @@ export function part1(input: string): number {
   return regions.map(r => r.map(sr => minStepsToShelter(sr)).reduce((a, b) => a + b, 0)).reduce((a, b) => a * b, 1);
 }
 
+function serializeState(robots: Position[]): string {
+  return JSON.stringify(robots);
+}
+
+function solved(region: Region): boolean {
+  return region
+    .map(r => r.robot.row === r.shelter.row && r.robot.col === r.shelter.col)
+    .reduce((a, b) => a && b, true);
+}
+
+const instructions = ["L", "R", "U", "D"] as const;
+type Instruction = typeof instructions[number];
+
+function step(instruction: Instruction, position: Position): Position {
+  switch (instruction) {
+    case "L": return { row: position.row, col: position.col - 1 };
+    case "R": return { row: position.row, col: position.col + 1 };
+    case "U": return { row: position.row - 1, col: position.col };
+    case "D": return { row: position.row + 1, col: position.col };
+  }
+}
+
+function broadcastInstruction(instruction: Instruction, region: Region): Region {
+  return region.map((sr) => {
+    const newPos = step(instruction, sr.robot);
+    const newField = sr.maze[newPos.row]?.[newPos.col];
+    return {
+      ...sr,
+      robot: ((newField === undefined || newField === "#") ? sr.robot : newPos),
+    };
+  });
+}
+
+function setRobots(robots: Position[], region: Region): Region {
+  return region.map((sb, index) => ({ ...sb, robot: robots[index]! }));
+}
+
+function getRobots(region: Region): Position[] {
+  return region.map(sr => sr.robot);
+}
+
+function getShelters(region: Region): Position[] {
+  return region.map(sr => sr.shelter);
+}
+
+function heuristic(region: Region): number {
+  const robots = getRobots(region);
+  const shelters = getShelters(region);
+
+  return robots.reduce((prev, curr, currIndex) => prev + (
+    Math.abs(shelters[currIndex]!.row - curr.row) + Math.abs(shelters[currIndex]!.col - curr.col)
+  ), 0);
+}
+
+function minBroadcastStepsToShelter(region: Region): number {
+  const startingRobots = getRobots(region);
+
+  const visitedStates: Record<string, number> = {};
+
+  const frontier = new Set<{ robots: Position[]; steps: number; heuristic: number }>([{ robots: startingRobots, steps: 0, heuristic: heuristic(region) }]);
+
+  while (frontier.size !== 0) {
+    const state = frontier.values().toArray().sort((a, b) => a.steps - b.steps)[0]!;
+    frontier.delete(state);
+
+    visitedStates[serializeState(state.robots)] = state.steps;
+
+    for (const instruction of instructions) {
+      const afterInstruction = broadcastInstruction(instruction, setRobots(state.robots, region));
+      const afterInstructionSteps = state.steps + 1;
+
+      if (solved(afterInstruction)) return afterInstructionSteps;
+
+      const afterInstructionRobots = getRobots(afterInstruction);
+
+      const afterInstructionVisited = visitedStates[serializeState(afterInstructionRobots)];
+
+      if (afterInstructionVisited === undefined || afterInstructionVisited > afterInstructionSteps) {
+        visitedStates[serializeState(afterInstructionRobots)] = afterInstructionSteps;
+        frontier.add({ robots: afterInstructionRobots, steps: afterInstructionSteps, heuristic: heuristic(afterInstruction) });
+      } else continue;
+    }
+  }
+
+  throw new Error("impossible");
+}
+
 export function part2(input: string): number {
-  return -1;
+  const regions = parse(input);
+
+  return regions.map(r => minBroadcastStepsToShelter(r)).reduce((a, b) => a * b, 1);
 }
