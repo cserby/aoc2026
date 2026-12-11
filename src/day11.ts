@@ -112,10 +112,34 @@ function apply2(interval: Interval, instruction: Instruction): Interval[] {
   return splitOnCond(interval, instruction.cond).map(({ interval: i, doesMatch }) => doesMatch ? add(multiply(i, instruction.op.mul), instruction.op.add) : i);
 }
 
+function serialize(interval: Interval): string {
+  const [low, high] = interval;
+  return `${low.toString()};${high.toString()}`;
+}
+
+function deserialize(intervalStr: string): Interval {
+  return intervalStr.split(";").map(Number) as Interval;
+}
+
 export function part2(input: string): number {
   const instructions = parse(input);
 
-  const intervals = instructions.reduce<Interval[]>((intervals, instruction) => intervals.flatMap(i => apply2(i, instruction)), [[-Infinity, Infinity]]);
+  let intervals = new Map<string, number>();
 
-  return intervals.filter(([low, high]) => low <= 2026 && 2026 <= high).length;
+  intervals.set(serialize([-Infinity, Infinity]), 1);
+
+  for (const instruction of instructions) {
+    const newIntervals = new Map<string, number>();
+    for (const [interval, count] of intervals.entries()) {
+      for (const newInterval of apply2(deserialize(interval), instruction)) {
+        newIntervals.set(serialize(newInterval), (newIntervals.get(serialize(newInterval)) ?? 0) + count);
+      }
+    }
+    intervals = newIntervals;
+  }
+
+  return intervals.entries().reduce((prev, [interval, count]) => {
+    const [low, high] = deserialize(interval);
+    return prev + (low <= 2026 && 2026 <= high ? count : 0);
+  }, 0);
 }
