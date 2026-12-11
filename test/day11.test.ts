@@ -12,19 +12,8 @@ describe("day11 example", () => {
   });
 
   describe("part2", () => {
-    test("example1", () => {
-      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-      expect(part2(example.split("\n\n")[0]!)).toBe(21);
-    });
-
-    test("example2", () => {
-      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-      expect(part2(example.split("\n\n")[1]!)).toBe(16);
-    });
-
-    test("example3", () => {
-      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-      expect(part2(example.split("\n\n")[2]!)).toBe(34);
+    test("example", () => {
+      expect(part2(example)).toBe(40);
     });
   });
 });
@@ -37,6 +26,6 @@ describe.runIf(hasInput("day11.input.txt"))("day11 input", () => {
   });
 
   test("part2", () => {
-    expect(part2(input())).toBe(1369728000);
+    expect(part2(input())).toBe(-1);
   }, 1_000);
 });

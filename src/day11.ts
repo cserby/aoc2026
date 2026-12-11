@@ -2,9 +2,9 @@
 
 import { lines } from "./utils.ts";
 
-interface IfLarger {
-  mul: 1 | -1;
-  with: number;
+interface Condition {
+  op: ">" | "<";
+  compareTo: number;
 }
 
 interface Operation {
@@ -13,7 +13,7 @@ interface Operation {
 }
 
 interface Instruction {
-  cond: IfLarger | undefined;
+  cond: Condition | undefined;
   op: Operation;
 }
 
@@ -29,17 +29,17 @@ function parseOperation(opStr: string): Operation {
   }
 }
 
-function parseCondition(condStr: string | undefined): IfLarger | undefined {
+function parseCondition(condStr: string | undefined): Condition | undefined {
   if (condStr === undefined) return undefined;
 
   if (condStr.includes(" > ")) {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const [_acc, withStr] = condStr.split(" > ");
-    return { mul: 1, with: parseInt(withStr!) };
+    return { op: ">", compareTo: parseInt(withStr!) };
   } else {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const [_acc, withStr] = condStr.split(" < ");
-    return { mul: -1, with: -1 * parseInt(withStr!) };
+    return { op: "<", compareTo: parseInt(withStr!) };
   }
 }
 
@@ -54,19 +54,68 @@ function parse(input: string): Instruction[] {
   return lines(input).map(parseInstruction);
 }
 
+function evaluateCondition(acc: number, condition: Condition): boolean {
+  if (condition.op === "<") return acc < condition.compareTo;
+  else return acc > condition.compareTo;
+}
+
 function apply(acc: number, instruction: Instruction): number {
   if (instruction.cond !== undefined) {
-    // conditions are: acc * mul > with, we short circuit on negated
-    if (!(instruction.cond.mul * acc > instruction.cond.with)) return acc;
+    if (!evaluateCondition(acc, instruction.cond)) return acc;
   }
   return instruction.op.mul * acc + instruction.op.add;
 }
 
+function applyAll(initialValue: number, instructions: Instruction[]): number {
+  return instructions.reduce((acc, instr) => apply(acc, instr), initialValue);
+}
+
 export function part1(input: string): number {
-  const inputs = parse(input);
-  return inputs.reduce((acc, instr) => apply(acc, instr), 2026);
+  return applyAll(2026, parse(input));
+}
+
+type Interval = [number, number];
+
+function multiply(interval: Interval, by: 1 | -1): Interval {
+  if (by === 1) return interval;
+  const [low, high] = interval;
+  return [-1 * high, -1 * low];
+}
+
+function add(interval: Interval, num: number): Interval {
+  const [low, high] = interval;
+  return [low + num, high + num];
+}
+
+function splitOnCond(interval: Interval, condition: Condition | undefined): { interval: Interval; doesMatch: boolean }[] {
+  if (condition === undefined) return [{ interval, doesMatch: true }];
+
+  const [low, high] = interval;
+
+  if (condition.op === "<") {
+    if (condition.compareTo <= low) return [{ interval, doesMatch: false }];
+    if (condition.compareTo > high) return [{ interval, doesMatch: true }];
+
+    return [
+      { interval: [low, condition.compareTo - 1], doesMatch: true },
+      { interval: [condition.compareTo, high], doesMatch: false },
+    ];
+  }
+
+  // condition.op === ">"
+  if (low > condition.compareTo) return [{ interval, doesMatch: true }];
+  if (high <= condition.compareTo) return [{ interval, doesMatch: false }];
+  return [{ interval: [low, condition.compareTo], doesMatch: false }, { interval: [condition.compareTo + 1, high], doesMatch: true }];
+}
+
+function apply2(interval: Interval, instruction: Instruction): Interval[] {
+  return splitOnCond(interval, instruction.cond).map(({ interval: i, doesMatch }) => doesMatch ? add(multiply(i, instruction.op.mul), instruction.op.add) : i);
 }
 
 export function part2(input: string): number {
-  return -1;
+  const instructions = parse(input);
+
+  const intervals = instructions.reduce<Interval[]>((intervals, instruction) => intervals.flatMap(i => apply2(i, instruction)), [[-Infinity, Infinity]]);
+
+  return intervals.filter(([low, high]) => low <= 2026 && 2026 <= high).length;
 }
