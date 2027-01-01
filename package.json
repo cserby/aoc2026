@@ -21,13 +21,13 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@stylistic/eslint-plugin": "^6.0.1",
-    "@types/node": "^26.6.11",
+    "@stylistic/eslint-plugin": "^6.1.2",
+    "@types/node": "^26.6.12",
     "@typescript/native": "npm:typescript@~7.0.2",
-    "@vitest/eslint-plugin": "^1.6.28",
-    "eslint": "^10.16.0",
+    "@vitest/eslint-plugin": "^1.6.30",
+    "eslint": "^10.17.0",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
-    "typescript-eslint": "^8.74.0",
+    "typescript-eslint": "^8.79.0",
     "vitest": "^5.1.2"
   },
   "dependencies": {
